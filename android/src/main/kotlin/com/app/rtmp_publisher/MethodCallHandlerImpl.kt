@@ -150,6 +150,14 @@ internal class MethodCallHandlerImpl(
                     handleException(e, result)
                 }
             }
+            "switchCamera" -> {
+                Log.i("Stuff", "switchCamera")
+                try {
+                    camera?.switchCamera(result)
+                } catch (e: Exception) {
+                    handleException(e, result)
+                }
+            }
             "dispose" -> {
                 Log.i("Stuff", "dispose")
                 if (camera != null) {

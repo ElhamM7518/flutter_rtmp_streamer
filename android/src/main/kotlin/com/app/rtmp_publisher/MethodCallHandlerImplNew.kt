@@ -178,6 +178,15 @@ class MethodCallHandlerImplNew(
                 }
             }
 
+            "switchCamera" -> {
+                Log.i("Stuff", "switchCamera")
+                try {
+                    getCameraView()?.switchCamera(result)
+                } catch (e: Exception) {
+                    handleException(e, result)
+                }
+            }
+
             "dispose" -> {
                 Log.i("Stuff", "dispose")
                 // Native camera view handles the view lifecircle by themselves

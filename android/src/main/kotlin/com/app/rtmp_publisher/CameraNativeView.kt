@@ -209,11 +209,42 @@ class CameraNativeView(
     }
 
     fun pauseVideoStreaming(result: Any) {
-        // TODO: Implement pause video streaming
+//        try {
+//            rtmpCamera.apply {
+//                if (isStreaming) pauseStream()
+//            }
+//            result.success(null)
+//        } catch (e: CameraAccessException) {
+//            result.error("pauseVideoStreamingFailed", e.message, null)
+//        } catch (e: IllegalStateException) {
+//            result.error("pauseVideoStreamingFailed", e.message, null)
+//        }
     }
 
     fun resumeVideoStreaming(result: Any) {
-        // TODO: Implement resume video streaming
+//        try {
+//            rtmpCamera.apply {
+//                if (!isStreaming) resumeStream()
+//            }
+//            result.success(null)
+//        } catch (e: CameraAccessException) {
+//            result.error("resumeVideoStreamingFailed", e.message, null)
+//        } catch (e: IllegalStateException) {
+//            result.error("resumeVideoStreamingFailed", e.message, null)
+//        }
+    }
+
+    fun switchCamera(result: MethodChannel.Result) {
+        try {
+            rtmpCamera.apply {
+                switchCamera()
+            }
+            result.success(null)
+        } catch (e: CameraAccessException) {
+            result.error("switchCameraFailed", e.message, null)
+        } catch (e: IllegalStateException) {
+            result.error("switchCameraFailed", e.message, null)
+        }
     }
 
     fun stopVideoRecordingOrStreaming(result: MethodChannel.Result) {

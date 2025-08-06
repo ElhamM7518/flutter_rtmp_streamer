@@ -945,6 +945,22 @@ class CameraController extends ValueNotifier<CameraValue> {
     }
   }
 
+  /// Switches between front and back camera.
+  Future<void> switchCamera() async {
+    // Ensure the camera is initialized
+    if (!value.isInitialized! || _isDisposed) {
+      throw CameraException(
+        'Uninitialized CameraController',
+        'switchCamera was called on uninitialized CameraController',
+      );
+    }
+    try {
+      await _channel.invokeMethod<void>('switchCamera');
+    } on PlatformException catch (e) {
+      throw CameraException(e.code, e.message ?? '');
+    }
+  }
+
   /// Releases the resources of this camera.
   @override
   Future<void> dispose() async {

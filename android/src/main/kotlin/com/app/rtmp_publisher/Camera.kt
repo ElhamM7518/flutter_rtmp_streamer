@@ -728,6 +728,20 @@ class Camera(
         result.success(null)
     }
 
+    fun switchCamera(result: MethodChannel.Result) {
+        if (rtmpCamera == null) {
+            result.success(null)
+            return
+        }
+        try {
+            rtmpCamera.switchCamera();
+        } catch (e: IllegalStateException) {
+            result.error("switchCameraFailed", e.message, null)
+            return
+        }
+        result.success(null)
+    }
+
 
     private val mediaOrientation: Int
         get() {
