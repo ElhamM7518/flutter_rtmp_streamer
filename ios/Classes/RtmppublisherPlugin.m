@@ -287,6 +287,79 @@ FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
     return self;
 }
 
+- (void)switchCamera {
+    if (!_captureSession || !_captureVideoInput) {
+        NSLog(@"[RTMP] Cannot switch camera: session or input is nil.");
+        return;
+    }
+
+    AVCaptureDevicePosition currentPosition = ((AVCaptureDeviceInput *)_captureVideoInput).device.position;
+    AVCaptureDevicePosition desiredPosition =
+        (currentPosition == AVCaptureDevicePositionBack)
+        ? AVCaptureDevicePositionFront
+        : AVCaptureDevicePositionBack;
+
+    AVCaptureDevice *newDevice = nil;
+    for (AVCaptureDevice *device in [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo]) {
+        if (device.position == desiredPosition) {
+            newDevice = device;
+            break;
+        }
+    }
+    if (!newDevice) {
+        NSLog(@"[RTMP] No camera found for position: %ld", (long)desiredPosition);
+        return;
+    }
+
+    NSError *error = nil;
+    AVCaptureDeviceInput *newVideoInput =
+        [AVCaptureDeviceInput deviceInputWithDevice:newDevice error:&error];
+    if (error) {
+        NSLog(@"[RTMP] Error creating new input: %@", error.localizedDescription);
+        return;
+    }
+
+    [_captureSession beginConfiguration];
+
+    for (AVCaptureConnection *connection in _captureVideoOutput.connections) {
+        [_captureSession removeConnection:connection];
+    }
+
+    [_captureSession removeInput:_captureVideoInput];
+
+    if ([_captureSession canAddInput:newVideoInput]) {
+        [_captureSession addInput:newVideoInput];
+        _captureVideoInput = newVideoInput;
+        _captureDevice = newDevice;
+    } else {
+        NSLog(@"[RTMP] Cannot add new input to session.");
+    }
+
+    AVCaptureConnection *newConnection =
+        [AVCaptureConnection connectionWithInputPorts:_captureVideoInput.ports
+                                               output:_captureVideoOutput];
+
+    newConnection.videoOrientation = AVCaptureVideoOrientationPortrait;
+    if (desiredPosition == AVCaptureDevicePositionFront) {
+        newConnection.videoMirrored = YES;
+    }
+
+    if ([_captureSession canAddConnection:newConnection]) {
+        [_captureSession addConnection:newConnection];
+    }
+
+    for (AVCaptureConnection *connection in _captureVideoOutput.connections) {
+        if (connection.isVideoOrientationSupported) {
+            connection.videoOrientation = AVCaptureVideoOrientationPortrait;
+        }
+        if (desiredPosition == AVCaptureDevicePositionFront && connection.isVideoMirroringSupported) {
+            connection.videoMirrored = YES;
+        }
+    }
+
+    [_captureSession commitConfiguration];
+}
+
 - (void)start {
     [_captureSession startRunning];
 }
@@ -1151,6 +1224,9 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
             [_camera stopVideoRecordingWithResult:result];
         } else if ([@"stopRecordingOrStreaming" isEqualToString:call.method]) {
             [_camera stopVideoRecordingOrStreamingWithResult:result];
+        } else if ([@"switchCamera" isEqualToString:call.method]) {
+            [_camera switchCamera];
+            result(nil);
         } else {
             result(FlutterMethodNotImplemented);
         }
